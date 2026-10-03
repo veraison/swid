@@ -166,7 +166,7 @@ func (t SoftwareIdentity) Check() error {
 			return err
 		}
 
-		if t.VersionScheme.String() == "binary" {
+		if t.VersionScheme.String() == versionSchemeToString[VersionSchemeBinary] {
 			if _, err := base64.RawURLEncoding.DecodeString(t.SoftwareVersion); err != nil {
 				return fmt.Errorf(
 					`invalid base64url_nopad in software-version for "binary" version-scheme: %w`,

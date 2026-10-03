@@ -78,9 +78,11 @@ func (r Roles) stringer(skipUnknown bool) string {
 	}
 
 	for i := range v {
-		if err := stringifyCode(&v[i], roleToString, codeName); err != nil {
+		role, err := stringifyCode(v[i], roleToString, codeName)
+		if err != nil {
 			continue
 		}
+		v[i] = role
 		// after a successful stringifyCode the type assertion on v[i] is safe
 		s = append(s, v[i].(string))
 	}
@@ -114,21 +116,20 @@ func (r Roles) Check() error {
 func (r Roles) MarshalJSON() ([]byte, error) {
 	v := r.val // make a copy that we can clobber
 
-	// handle singleton
-	if len(v) == 1 {
-		if err := stringifyCode(&v[0], roleToString, ""); err != nil {
+	for i := range v {
+		role, err := stringifyCode(v[i], roleToString, "")
+		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(&v[0])
+		v[i] = role
+	}
+
+	// handle singleton
+	if len(v) == 1 {
+		return json.Marshal(v[0])
 	}
 
 	// handle array
-	for i := range v {
-		if err := stringifyCode(&v[i], roleToString, ""); err != nil {
-			return nil, err
-		}
-	}
-
 	return json.Marshal(v)
 }
 
@@ -136,9 +137,11 @@ func (r *Roles) postprocess(a []interface{}) error {
 	// 'a' is mostly good already, modulo some type checking and mapping
 	// of strings into codepoints
 	for i := range a {
-		if err := codifyString(&a[i], stringToRole); err != nil {
+		c, err := codifyString(a[i], stringToRole)
+		if err != nil {
 			return err
 		}
+		a[i] = c
 	}
 
 	// at this point we know it is safe to use 'a'
@@ -165,17 +168,16 @@ func (r *Roles) UnmarshalJSON(data []byte) error {
 func (r Roles) MarshalCBOR() ([]byte, error) {
 	v := r.val // make a copy that we can clobber
 
-	if len(v) == 1 {
-		if err := codifyString(&v[0], stringToRole); err != nil {
+	for i := range v {
+		role, err := codifyString(v[i], stringToRole)
+		if err != nil {
 			return nil, err
 		}
-		return em.Marshal(&v[0])
+		v[i] = role
 	}
 
-	for i := range v {
-		if err := codifyString(&v[i], stringToRole); err != nil {
-			return nil, err
-		}
+	if len(v) == 1 {
+		return em.Marshal(v[0])
 	}
 
 	return em.Marshal(v)
@@ -235,8 +237,9 @@ func (r Roles) MarshalXMLAttr(name xml.Name) (xml.Attr, error) {
 // UnmarshalXMLAttr provides a custom XML attribute unmarshaler for the Roles
 // type
 func (r *Roles) UnmarshalXMLAttr(attr xml.Attr) error {
-	var v []interface{}
-	for _, role := range strings.Fields(attr.Value) {
+	fields := strings.Fields(attr.Value)
+	v := make([]interface{}, 0, len(fields))
+	for _, role := range fields {
 		v = append(v, role)
 	}
 	return r.Set(v...)
