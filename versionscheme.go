@@ -4,6 +4,7 @@
 package swid
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 )
@@ -81,9 +82,14 @@ func (vs *VersionScheme) UnmarshalCBOR(data []byte) error {
 	return cborToCode(data, stringToVersionScheme, &vs.val)
 }
 
-// MarshalJSON encodes the VersionScheme receiver as string
+// MarshalJSON encodes registered schemes as their numeric code point and
+// preserves unregistered integer and text values.
 func (vs VersionScheme) MarshalJSON() ([]byte, error) {
-	return codeToJSON(vs.val, versionSchemeToString)
+	v := vs.val
+	if err := codifyString(&v, stringToVersionScheme); err != nil {
+		return nil, err
+	}
+	return json.Marshal(v)
 }
 
 // UnmarshalJSON decodes the supplied data into an VersionScheme code-point if
