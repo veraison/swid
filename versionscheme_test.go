@@ -4,6 +4,7 @@
 package swid
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
 
@@ -59,5 +60,23 @@ func TestVersionScheme_Set(t *testing.T) {
 			actual := u.SetCode(test.tv)
 			assert.Equal(t, test.expected, actual)
 		})
+	}
+}
+
+func TestVersionSchemeJSONRepresentation(t *testing.T) {
+	for _, tc := range []struct{ input, want string }{
+		{"1", "1"},
+		{`"semver"`, "16384"},
+		{`"vendor-scheme"`, `"vendor-scheme"`},
+		{"-42", "-42"},
+	} {
+		var scheme VersionScheme
+		if err := json.Unmarshal([]byte(tc.input), &scheme); err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal(scheme)
+		if err != nil || string(got) != tc.want {
+			t.Errorf("input %s: got %s, %v; want %s", tc.input, got, err, tc.want)
+		}
 	}
 }
