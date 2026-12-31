@@ -4,6 +4,7 @@
 package swid
 
 import (
+	"encoding/xml"
 	"errors"
 	"testing"
 
@@ -789,4 +790,12 @@ func TestRoles_not_modified(t *testing.T) {
 	_, err = r.MarshalCBOR()
 	assert.NoError(t, err)
 	assert.Equal(t, val, r.val)
+}
+
+func TestRoles_MarshalXMLAttr_unknown_role(t *testing.T) {
+	r := Roles{val: []interface{}{RoleTagCreator, int64(99), "custom"}}
+
+	attr, err := r.MarshalXMLAttr(xml.Name{Local: "role"})
+	assert.NoError(t, err)
+	assert.Equal(t, "tagCreator custom", attr.Value)
 }

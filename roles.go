@@ -69,8 +69,6 @@ var (
 )
 
 func (r Roles) stringer(skipUnknown bool) string {
-	v := slices.Clone(r.val)
-
 	s := []string{}
 
 	codeName := "role"
@@ -78,14 +76,14 @@ func (r Roles) stringer(skipUnknown bool) string {
 		codeName = ""
 	}
 
-	for i := range v {
-		role, err := stringifyCode(v[i], roleToString, codeName)
+	for _, role := range r.val {
+		v, err := stringifyCode(role, roleToString, codeName)
 		if err != nil {
 			continue
 		}
-		v[i] = role
-		// after a successful stringifyCode the type assertion on v[i] is safe
-		s = append(s, v[i].(string))
+		if name, ok := v.(string); ok {
+			s = append(s, name)
+		}
 	}
 
 	return strings.Join(s, " ")
