@@ -6,6 +6,7 @@ package swid
 import (
 	"encoding/json"
 	"encoding/xml"
+	"slices"
 	"strings"
 )
 
@@ -68,7 +69,7 @@ var (
 )
 
 func (r Roles) stringer(skipUnknown bool) string {
-	v := r.val // make a copy that we can clobber
+	v := slices.Clone(r.val)
 
 	s := []string{}
 
@@ -114,7 +115,7 @@ func (r Roles) Check() error {
 // MarshalJSON provides the custom JSON marshaler for the Roles type
 // that takes care of the $role / [ 2* $role ] variants
 func (r Roles) MarshalJSON() ([]byte, error) {
-	v := r.val // make a copy that we can clobber
+	v := slices.Clone(r.val)
 
 	for i := range v {
 		role, err := stringifyCode(v[i], roleToString, "")
@@ -166,7 +167,7 @@ func (r *Roles) UnmarshalJSON(data []byte) error {
 // MarshalCBOR provides the custom CBOR marshaler for the Roles type
 // that takes care of the $role / [ 2* $role ] variants
 func (r Roles) MarshalCBOR() ([]byte, error) {
-	v := r.val // make a copy that we can clobber
+	v := slices.Clone(r.val)
 
 	for i := range v {
 		role, err := codifyString(v[i], stringToRole)

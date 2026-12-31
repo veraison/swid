@@ -774,3 +774,19 @@ func TestRoles_UnmarshalCBOR(t *testing.T) {
 		})
 	}
 }
+
+func TestRoles_not_modified(t *testing.T) {
+	val := []interface{}{RoleTagCreator, "licensor", int64(9)}
+	r := Roles{val: []interface{}{RoleTagCreator, "licensor", int64(9)}}
+
+	_ = r.String()
+	assert.Equal(t, val, r.val)
+
+	_, err := r.MarshalJSON()
+	assert.NoError(t, err)
+	assert.Equal(t, val, r.val)
+
+	_, err = r.MarshalCBOR()
+	assert.NoError(t, err)
+	assert.Equal(t, val, r.val)
+}
