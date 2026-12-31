@@ -321,7 +321,7 @@ func TestSoftwareIdentity_Check(t *testing.T) {
 			title: "ok",
 			value: SoftwareIdentity{
 				SoftwareVersion: "abcd",
-				VersionScheme: &VersionScheme{VersionSchemeBinary},
+				VersionScheme:   &VersionScheme{VersionSchemeBinary},
 			},
 		},
 		{
@@ -335,7 +335,7 @@ func TestSoftwareIdentity_Check(t *testing.T) {
 			title: "err invalid binary version",
 			value: SoftwareIdentity{
 				SoftwareVersion: "@@@",
-				VersionScheme: &VersionScheme{VersionSchemeBinary},
+				VersionScheme:   &VersionScheme{VersionSchemeBinary},
 			},
 			err: `invalid base64url_nopad in software-version for "binary" version-scheme: illegal base64 data at input byte 0`,
 		},
