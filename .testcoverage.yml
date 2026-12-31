@@ -2,4 +2,4 @@
 profile: cover.out
 
 threshold:
-  total: 79 # decimals are ignored by go-test-coverage
+  total: 86 # decimals are ignored by go-test-coverage
